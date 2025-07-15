@@ -1,3 +1,5 @@
+import { auth } from "@/lib/auth";
+import { AgentsListHeader } from "@/modules/agents/ui/componets/list-header";
 import {
   AgentsView,
   ErrorView,
@@ -5,20 +7,32 @@ import {
 } from "@/modules/agents/ui/view/agents-view";
 import { getQueryClient, trpc } from "@/trpc/server";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 const Agents = async () => {
+
+   const session=await auth.api.getSession({
+      headers:await headers()
+    });
+    if(!session){
+      redirect("/sign-in")
+    }
   const queryClient = getQueryClient();
 
   void queryClient.prefetchQuery(trpc.agents.getMany.queryOptions());
   return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
-      <Suspense fallback={<ViewLoading />}>
-        <ErrorBoundary fallback={<ErrorView />}>
-          <AgentsView />
-        </ErrorBoundary>
-      </Suspense>
-    </HydrationBoundary>
+    <>
+      <AgentsListHeader />
+      <HydrationBoundary state={dehydrate(queryClient)}>
+        <Suspense fallback={<ViewLoading />}>
+          <ErrorBoundary fallback={<ErrorView />}>
+            <AgentsView />
+          </ErrorBoundary>
+        </Suspense>
+      </HydrationBoundary>
+    </>
   );
 };
 export default Agents;
