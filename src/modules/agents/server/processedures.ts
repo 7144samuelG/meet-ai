@@ -3,11 +3,16 @@ import { db } from "../../../db";
 import { createTRPCRouter, protectedProcedures } from "../../../trpc/init";
 import { agentsInsertSchema } from "../schema";
 import z from "zod";
-import { eq } from "drizzle-orm";
+import { eq, getTableColumns, sql } from "drizzle-orm";
 
 export const agentsRouter=createTRPCRouter({
      getOne:protectedProcedures.input(z.object({id:z.string()})).query(async({input})=>{
-        const [existingAgent]=await db.select().from(agents).where(eq(agents.id,input.id));
+        const [existingAgent]=await db.select(
+{
+            ...getTableColumns(agents),
+            MeetingCount:sql<number>`5`
+}
+        ).from(agents).where(eq(agents.id,input.id));
         return existingAgent;
     }),
     getMany:protectedProcedures.query(async()=>{
