@@ -1,6 +1,6 @@
 "use client";
 
-import { GetAgentOne } from "@/modules/agents/types";
+import { AgentsGetMany, GetAgentOne } from "@/modules/agents/types";
 import { ColumnDef } from "@tanstack/react-table";
 import { GeneratedAvatar } from "./generated-avatar";
 import { CornerDownRightIcon, VideoIcon } from "lucide-react";
@@ -8,7 +8,7 @@ import { Badge } from "./ui/badge";
 // This type is used to define the shape of our data.
 // You can use a Zod schema here if you want.
 
-export const columns: ColumnDef<GetAgentOne>[] = [
+export const columns: ColumnDef<AgentsGetMany[number]>[] = [
   {
     accessorKey: "Name",
     header: "Agent Name",
@@ -51,3 +51,4 @@ export const columns: ColumnDef<GetAgentOne>[] = [
     ),
   },
 ];
+''

@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { LoadSearchParameters } from "@/modules/agents/params";
 import { AgentsListHeader } from "@/modules/agents/ui/componets/list-header";
 import {
   AgentsView,
@@ -9,10 +10,17 @@ import { getQueryClient, trpc } from "@/trpc/server";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { SearchParams } from "nuqs";
 import { Suspense } from "react";
 import { ErrorBoundary } from "react-error-boundary";
-const Agents = async () => {
 
+interface Props{
+  searchparams:Promise<SearchParams>
+}
+
+const Agents = async ({searchparams}:Props) => {
+     
+   const params=await LoadSearchParameters(searchparams);
    const session=await auth.api.getSession({
       headers:await headers()
     });
@@ -21,7 +29,9 @@ const Agents = async () => {
     }
   const queryClient = getQueryClient();
 
-  void queryClient.prefetchQuery(trpc.agents.getMany.queryOptions({}));
+  void queryClient.prefetchQuery(trpc.agents.getMany.queryOptions({
+    ...params
+  }));
   return (
     <>
       <AgentsListHeader />

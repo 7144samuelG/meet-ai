@@ -35,6 +35,19 @@ export const AgentForm = ({ onSuccess, onCancel, initialvalues }: Props) => {
        await queryClient.invalidateQueries(
             trpc.agents.getMany.queryOptions({})
         );
+        onSuccess?.()
+      },
+      onError: (error) => {
+        toast.error(error.message)
+      },
+    })
+  );
+  const updateAgent = useMutation(
+    trpc.agents.updateagent.mutationOptions({
+      onSuccess: async() => {
+       await queryClient.invalidateQueries(
+            trpc.agents.getMany.queryOptions({})
+        );
 
         if(initialvalues){
             await queryClient.invalidateQueries(
@@ -57,10 +70,11 @@ export const AgentForm = ({ onSuccess, onCancel, initialvalues }: Props) => {
   });
 
   const isEdit = initialvalues?.id;
-  const isPending = createAgent.isPending;
+  const isPending = createAgent.isPending || updateAgent.isPending;
 
   const onSubmit = (values: z.infer<typeof agentsInsertSchema>) => {
     if (isEdit) {
+      updateAgent.mutate({...values,id:initialvalues.id})
     } else {
       createAgent.mutate(values);
     }
